@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>إضافة منتج جديد (لوحة الإدارة)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background: linear-gradient(120deg, #f8fafc 0%, #e0e7ff 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+        }
+        .admin-container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 32px 28px;
+        }
+        h1 {
+            color: #2563eb;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 1em;
+        }
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            width: 100%;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #1e40af;
+        }
+        .success {
+            color: #16a34a;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .error {
+            color: #dc2626;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        /* NEW: Styles for the search section */
+        .search-section {
+            margin-bottom: 30px; 
+            padding: 15px; 
+            border: 1px solid #e5e7eb; 
+            border-radius: 8px; 
+            background: #f9fafb;
+        }
+        .search-section h2 {
+            color: #2563eb; 
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .search-section div {
+            display: flex; 
+            gap: 10px;
+        }
+        .search-btn {
+            background-color: #f97316 !important; 
+            color: white; 
+            border: none; 
+            padding: 10px 15px !important; 
+            border-radius: 8px; 
+            cursor: pointer;
+            width: auto !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>إضافة منتج جديد (لوحة الإدارة)</h1>
+
+        <div class="search-section">
+            <h2>🔎 البحث والتعديل (ميزة جديدة)</h2>
+            <div>
+                <input type="text" id="productSearch" placeholder="ابحث باسم المنتج أو ID..." style="flex-grow: 1;">
+                <button id="searchProductBtn" class="search-btn">بحث</button>
+            </div>
+            <div id="searchResults" style="margin-top: 15px; color: #333; font-size: 0.9em;">
+                سيتم عرض نتائج البحث هنا (يتطلب ربط بـ Backend فعلي).
+            </div>
+        </div>
+        
+    <form id="addProductForm" action="add-product.php" method="post">
+            <label for="productName">اسم المنتج</label>
+            <input type="text" id="productName" name="productName" required>
+
+            <label for="productCategory">القسم</label>
+            <select id="productCategory" name="productCategory" required>
+                <option value="">اختر القسم</option>
+                <option value="electronics">الإلكترونيات</option>
+                <option value="clothing">الملابس</option>
+                <option value="health">الصحة</option>
+                <option value="beauty">الجمال</option>
+                <option value="home">المنزل</option>
+                <option value="sports">الرياضة</option>
+                <option value="books">الكتب</option>
+                <option value="toys">الألعاب</option>
+                <option value="grocery">البقالة</option>
+            </select>
+
+            <label for="productPrice">السعر</label>
+            <input type="number" id="productPrice" name="productPrice" min="0" step="0.01" required>
+
+            <label for="productImage">رابط الصورة الرئيسية (1 من 4 - مطلوبة)</label>
+            <input type="text" id="productImage" name="productImage" placeholder="مثال: images/product1.jpg" required>
+
+            <label for="productImage2">رابط صورة إضافية (2 من 4 - اختيارية)</label>
+            <input type="text" id="productImage2" name="productImage2">
+
+            <label for="productImage3">رابط صورة إضافية (3 من 4 - اختيارية)</label>
+            <input type="text" id="productImage3" name="productImage3">
+
+            <label for="productImage4">رابط صورة إضافية (4 من 4 - اختيارية)</label>
+            <input type="text" id="productImage4" name="productImage4">
+
+            <label for="productVideo">رابط الفيديو (اختياري - يُفضل رابط Embed مثل YouTube)</label>
+            <input type="text" id="productVideo" name="productVideo">
+
+            <label for="productDesc">الوصف</label>
+            <textarea id="productDesc" name="productDesc" rows="3"></textarea>
+
+            <button type="submit">إضافة المنتج</button>
+    </form>
+    <div id="message"></div>
+    </div>
+    <script>
+    document.getElementById('addProductForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var name = document.getElementById('productName').value.trim();
+        var category = document.getElementById('productCategory').value;
+        var price = parseFloat(document.getElementById('productPrice').value);
+        // UPDATED: جلب جميع حقول الصور والفيديو
+        var image1 = document.getElementById('productImage').value.trim();
+        var image2 = document.getElementById('productImage2').value.trim();
+        var image3 = document.getElementById('productImage3').value.trim();
+        var image4 = document.getElementById('productImage4').value.trim();
+        var video = document.getElementById('productVideo').value.trim();
+        var desc = document.getElementById('productDesc').value.trim();
+
+        if (!name || !category || isNaN(price) || price < 0 || !image1 || !desc) {
+            document.getElementById('message').innerHTML = '<div class="error">يرجى ملء جميع الحقول المطلوبة بشكل صحيح (الصورة الرئيسية مطلوبة).</div>';
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append('name', name);
+        formData.append('category', category);
+        formData.append('price', price);
+        formData.append('image', image1); // الصورة الرئيسية ترسل باسم 'image'
+        // NEW: إضافة الصور الإضافية والفيديو
+        formData.append('image2', image2);
+        formData.append('image3', image3);
+        formData.append('image4', image4);
+        formData.append('video', video);
+        formData.append('desc', desc);
+
+        fetch('save-product.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+            if (data.success) {
+                document.getElementById('message').innerHTML = '<div class="success">تم إضافة المنتج بنجاح!</div>';
+                document.getElementById('addProductForm').reset();
+            } else {
+                document.getElementById('message').innerHTML = '<div class="error">' + (data.message || 'حدث خطأ أثناء الحفظ') + '</div>';
+            }
+        })
+        .catch(function() {
+            document.getElementById('message').innerHTML = '<div class="error">تعذر الاتصال بالسيرفر.</div>';
+        });
+    });
+
+    // NEW: منطق واجهة زر البحث
+    document.getElementById('searchProductBtn').addEventListener('click', function() {
+        const searchQuery = document.getElementById('productSearch').value.trim();
+        const resultsDiv = document.getElementById('searchResults');
+        
+        if (searchQuery.length > 2) {
+            resultsDiv.innerHTML = `<div style="color: #1d4ed8; padding: 10px; background: #eff6ff; border-radius: 4px;">تم البحث عن: <strong>${searchQuery}</strong>. وظيفة التعديل تتطلب إعدادات إضافية على السيرفر (Backend).</div>`;
+        } else {
+            resultsDiv.innerHTML = '<div class="error" style="background: #fef2f2; padding: 10px; border-radius: 4px;">الرجاء إدخال 3 أحرف على الأقل للبحث.</div>';
+        }
+    });
+    </script>
+</body>
+</html>
